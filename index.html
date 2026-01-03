@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Diss0lve — Jailbreak</title>
+  <style>
+    :root{
+      /* animated background vars (JS tweens these) */
+      --g1: 7 18 43;    /* rgb */
+      --g2: 42 13 90;
+      --g3: 96 170 255;
+      --g4: 180 90 255;
+
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.06);
+      --strokeTrack: rgba(255,255,255,.18);
+      --strokeProg: #43ff8a;
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.65);
+      --muted2: rgba(255,255,255,.52);
+      --danger: #ff5a7a;
+      --shadow: 0 25px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: rgba(255,255,255,.92);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      overflow:hidden;
+      background: rgb(var(--g1));
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      background:
+        radial-gradient(1200px 900px at 20% 10%,
+          rgba(var(--g3) / .18), transparent 60%),
+        radial-gradient(1000px 800px at 80% 25%,
+          rgba(var(--g4) / .22), transparent 55%),
+        linear-gradient(140deg,
+          rgb(var(--g1)), rgb(var(--g2)));
+      transform: scale(1.06);
+      will-change: filter;
+    }
+
+    body::after{
+      content:"";
+      position:fixed;
+      inset:-30%;
+      z-index:-1;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.08), transparent 45%),
+        radial-gradient(circle at 70% 40%, rgba(255,255,255,.06), transparent 50%),
+        radial-gradient(circle at 55% 75%, rgba(255,255,255,.05), transparent 55%);
+      filter: blur(22px);
+      opacity:.65;
+      /* slightly faster drift than before */
+      animation: drift 9s ease-in-out infinite alternate;
+      pointer-events:none;
+    }
+
+    @keyframes drift{
+      from { transform: translate3d(-2%, -1%, 0) scale(1.02); }
+      to   { transform: translate3d(2%, 1.5%, 0) scale(1.05); }
+    }
+
+    .wrap{ width:min(520px, 100%); }
+
+    .card{
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      backdrop-filter: blur(10px);
+    }
+
+    .topGlow{
+      position:absolute;
+      inset:-120px -120px auto -120px;
+      height:220px;
+      background: radial-gradient(circle at 30% 40%, rgba(90,180,255,.22), transparent 55%),
+                  radial-gradient(circle at 75% 55%, rgba(200,90,255,.25), transparent 60%);
+      pointer-events:none;
+    }
+
+    header{
+      padding:26px 26px 10px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      position:relative;
+      z-index:1;
+    }
+
+    .brand{ display:flex; flex-direction:column; gap:6px; }
+    .title{ font-size: 28px; font-weight: 800; letter-spacing: .2px; line-height:1.05; }
+    .subtitle{ font-size: 13px; color: rgba(255,255,255,.65); line-height:1.25; max-width: 320px; }
+
+    .badge{
+      font-size: 12px;
+      color: rgba(255,255,255,.78);
+      border: 1px solid rgba(255,255,255,.18);
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(10px);
+      white-space:nowrap;
+      user-select:none;
+    }
+
+    .main{
+      padding: 18px 26px 24px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .center{ display:flex; align-items:center; justify-content:center; padding: 6px 0 4px; }
+
+    .ringBtn{
+      width: 230px;
+      height: 230px;
+      border-radius: 999px;
+      display:grid;
+      place-items:center;
+      position:relative;
+      user-select:none;
+      outline:none;
+      border:none;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.14), rgba(255,255,255,.05) 55%, rgba(0,0,0,.18)),
+                  linear-gradient(145deg, rgba(20,35,80,.65), rgba(80,25,120,.55));
+      box-shadow: 0 20px 55px rgba(0,0,0,.35);
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .ringBtn:active{ transform: translateY(1px) scale(.995); }
+    .ringBtn[disabled]{ cursor:not-allowed; filter:saturate(.8) brightness(.95); opacity:.9; }
+
+    .ringSvg{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      transform: rotate(-90deg);
+      pointer-events:none;
+    }
+    .ringTrack{ stroke: rgba(255,255,255,.18); stroke-width: 10; fill: transparent; }
+    .ringProgress{
+      stroke: #43ff8a;
+      stroke-width: 10;
+      fill: transparent;
+      stroke-linecap: round;
+      stroke-dasharray: 0 9999;
+      filter: drop-shadow(0 0 10px rgba(67,255,138,.35));
+      transition: stroke-dasharray .12s linear;
+    }
+
+    .btnContent{
+      text-align:center;
+      padding: 0 18px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+    }
+    .btnBig{ font-weight: 900; font-size: 22px; letter-spacing: .2px; }
+    .btnSmall{ font-size: 12.5px; color: rgba(255,255,255,.65); line-height:1.25; }
+
+    .panel{
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 16px;
+      background: rgba(0,0,0,.16);
+      overflow:hidden;
+    }
+
+    .panelHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .panelTitle{ font-weight: 800; font-size: 13px; color: rgba(255,255,255,.82); letter-spacing:.2px; }
+    .actions{ display:flex; gap:8px; align-items:center; }
+
+    .miniBtn{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.86);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .miniBtn:active{ transform: translateY(1px); }
+    .miniBtn[disabled]{ opacity:.5; cursor:not-allowed; }
+
+    .log{
+      padding: 12px 14px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(255,255,255,.82);
+      max-height: 230px;
+      overflow:auto;
+      scroll-behavior:smooth;
+    }
+    .line{ display:flex; gap:10px; padding: 4px 0; }
+    .ts{ color: rgba(255,255,255,.45); min-width: 64px; }
+    .msg{ flex:1; }
+    .ok{ color: #7CFFB0; }
+    .warn{ color: #ffd36a; }
+    .bad{ color: #ff5a7a; }
+
+    footer{
+      padding: 14px 26px 22px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+      color: rgba(255,255,255,.52);
+      font-size: 12px;
+      position:relative;
+      z-index:1;
+    }
+    .footNote{ max-width: 360px; line-height:1.25; }
+
+    .statusPill{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      white-space:nowrap;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:99px;
+      background: rgba(255,255,255,.35);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.10);
+    }
+    .dot.run{ background: #43ff8a; box-shadow: 0 0 0 3px rgba(67,255,138,.18); }
+    .dot.done{ background: #6fd2ff; box-shadow: 0 0 0 3px rgba(111,210,255,.18); }
+    .dot.err{ background: #ff5a7a; box-shadow: 0 0 0 3px rgba(255,90,122,.18); }
+
+    .log::-webkit-scrollbar{ width:10px; }
+    .log::-webkit-scrollbar-thumb{ background: rgba(255,255,255,.10); border-radius: 999px; border:2px solid rgba(0,0,0,0); background-clip: padding-box; }
+    .log::-webkit-scrollbar-track{ background: rgba(255,255,255,.04); }
+
+    @media (max-width: 380px){
+      .ringBtn{ width: 205px; height:205px; }
+      .title{ font-size: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="topGlow"></div>
+
+      <header>
+        <div class="brand">
+          <div class="title">Diss0lve</div>
+          <div class="subtitle">
+            A jailbreak Tool for iOS <b>16.4–17.2</b>
+          </div>
+        </div>
+        <div class="badge">Legacy Edition</div>
+      </header>
+
+      <div class="main">
+        <div class="center">
+          <button id="jailbreakBtn" class="ringBtn" type="button" aria-label="Jailbreak">
+            <svg class="ringSvg" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="ringTrack" cx="50" cy="50" r="42"></circle>
+              <circle id="ringProgress" class="ringProgress" cx="50" cy="50" r="42"></circle>
+            </svg>
+
+            <div class="btnContent">
+              <div id="btnBig" class="btnBig">Jailbreak</div>
+              <div id="btnSmall" class="btnSmall">Make sure device is connected and in Airplane Mode.</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="panel">
+          <div class="panelHead">
+            <div class="panelTitle">Console</div>
+            <div class="actions">
+              <button id="copyBtn" class="miniBtn" type="button">Copy</button>
+              <button id="resetBtn" class="miniBtn" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="log" class="log" role="log" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="footNote">
+          This application is a product of <b>Diss0lve Developments llc.</b> This is a Free Tool. If you are asked to pay for this tool, you are being scammed.
+        </div>
+        <div class="statusPill" title="Current state">
+          <span id="dot" class="dot"></span>
+          <span id="stateText">Idle</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const btn = document.getElementById("jailbreakBtn");
+    const btnBig = document.getElementById("btnBig");
+    const btnSmall = document.getElementById("btnSmall");
+    const ring = document.getElementById("ringProgress");
+    const logEl = document.getElementById("log");
+    const resetBtn = document.getElementById("resetBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const dot = document.getElementById("dot");
+    const stateText = document.getElementById("stateText");
+
+    const R = 42;
+    const CIRC = 2 * Math.PI * R;
+    ring.style.strokeDasharray = `0 ${CIRC.toFixed(2)}`;
+
+    let running = false;
+    let lines = [];
+
+    // --- NEW: variable speed control ---
+    let updateCount = 0;      // number of console lines emitted since start
+    let phase = "idle";       // "start" | "mid" | "end" | "idle"
+    let currentProgress = 0;  // keep track of progress to decide when to slow down
+
+    // Tune these:
+    const SPEED_START = 1.9;  // slow at the beginning
+    const SPEED_MID   = 1.15; // faster-ish in the middle
+    const SPEED_END   = 1.75; // slow down again near the end
+    const START_LINES_SLOW = 8;
+    const END_PROGRESS_AT = 0.87; // when progress reaches this, enter end phase
+
+    function speedMul() {
+      if (phase === "start") return SPEED_START;
+      if (phase === "mid") return SPEED_MID;
+      if (phase === "end") return SPEED_END;
+      return 1.0;
+    }
+
+    // ---------- Dynamic background color cycling ----------
+    let bgRAF = null;
+    let bgStart = 0;
+
+    const palettes = [
+      { g1:[7,18,43],  g2:[42,13,90],   g3:[96,170,255],  g4:[180,90,255] },
+      { g1:[5,28,35],  g2:[64,14,90],   g3:[90,255,210],  g4:[255,95,220] },
+      { g1:[24,10,40], g2:[92,18,72],   g3:[255,160,90],  g4:[190,120,255] },
+      { g1:[6,16,48],  g2:[10,64,110],  g3:[120,210,255], g4:[100,160,255] },
+    ];
+
+    function lerp(a,b,t){ return a + (b-a)*t; }
+    function setCSSRGB(varName, rgb){
+      document.documentElement.style.setProperty(varName, `${Math.round(rgb[0])} ${Math.round(rgb[1])} ${Math.round(rgb[2])}`);
+    }
+    function tweenPalette(pA, pB, t){
+      const g1 = pA.g1.map((v,i)=>lerp(v,pB.g1[i],t));
+      const g2 = pA.g2.map((v,i)=>lerp(v,pB.g2[i],t));
+      const g3 = pA.g3.map((v,i)=>lerp(v,pB.g3[i],t));
+      const g4 = pA.g4.map((v,i)=>lerp(v,pB.g4[i],t));
+      setCSSRGB("--g1", g1);
+      setCSSRGB("--g2", g2);
+      setCSSRGB("--g3", g3);
+      setCSSRGB("--g4", g4);
+    }
+
+    function startBackgroundCycle() {
+      if (bgRAF) return;
+      bgStart = performance.now();
+
+      // ✅ Faster color shifting than before
+      const cycleMs = 4200; // was ~9000
+
+      const tick = (now) => {
+        const elapsed = now - bgStart;
+        const seg = Math.floor(elapsed / cycleMs);
+        const t = (elapsed % cycleMs) / cycleMs;
+
+        const a = palettes[seg % palettes.length];
+        const b = palettes[(seg + 1) % palettes.length];
+
+        const eased = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+        tweenPalette(a, b, eased);
+
+        bgRAF = requestAnimationFrame(tick);
+      };
+      bgRAF = requestAnimationFrame(tick);
+    }
+
+    function stopBackgroundCycle() {
+      if (!bgRAF) return;
+      cancelAnimationFrame(bgRAF);
+      bgRAF = null;
+    }
+
+    function ts() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function setState(mode) {
+      dot.className = "dot";
+      if (mode === "run") dot.classList.add("run");
+      if (mode === "done") dot.classList.add("done");
+      if (mode === "err") dot.classList.add("err");
+
+      stateText.textContent =
+        mode === "run" ? "Running" :
+        mode === "done" ? "Complete" :
+        mode === "err" ? "Failed" : "Idle";
+    }
+
+    function addLine(message, cls="") {
+      // count lines and manage phase transitions
+      updateCount++;
+      if (phase === "start" && updateCount > START_LINES_SLOW) phase = "mid";
+      if (currentProgress >= END_PROGRESS_AT) phase = "end";
+
+      const line = document.createElement("div");
+      line.className = "line";
+      const t = document.createElement("div");
+      t.className = "ts";
+      t.textContent = ts();
+      const m = document.createElement("div");
+      m.className = "msg" + (cls ? ` ${cls}` : "");
+      m.textContent = message;
+
+      line.appendChild(t);
+      line.appendChild(m);
+      logEl.appendChild(line);
+
+      lines.push(`[${t.textContent}] ${message}`);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setProgress(p) {
+      const clamped = Math.max(0, Math.min(1, p));
+      currentProgress = clamped;
+      if (currentProgress >= END_PROGRESS_AT) phase = "end";
+
+      const on = (clamped * CIRC);
+      ring.style.strokeDasharray = `${on.toFixed(2)} ${CIRC.toFixed(2)}`;
+    }
+
+    function sleep(ms) {
+      return new Promise(res => setTimeout(res, ms * speedMul()));
+    }
+
+    function jitter(base, spread) {
+      const raw = base + Math.floor((Math.random() * spread) - (spread/2));
+      return Math.max(0, Math.floor(raw * speedMul()));
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    async function runDemo() {
+      if (running) return;
+      running = true;
+
+      // reset counters for speed phasing
+      updateCount = 0;
+      currentProgress = 0;
+      phase = "start";
+
+      startBackgroundCycle();
+
+      btn.disabled = true;
+      resetBtn.disabled = true;
+      setState("run");
+
+      btnBig.textContent = "Working…";
+      btnSmall.textContent = "Keep Airplane Mode enabled.";
+
+      addLine("Diss0lve bootstrap starting…");
+      await sleep(jitter(550, 260));
+      addLine("Detecting device…");
+      await sleep(jitter(650, 300));
+      addLine("Found: iPhone (unspecified)");
+      await sleep(jitter(520, 260));
+      addLine("Preparing exploit chain…");
+
+      const steps = [
+        { p: 0.08, msg: "Mounting /private/var (rw) …" },
+        { p: 0.12, msg: "Gathering offsets…" },
+        { p: 0.16, msg: "Heap grooming…" },
+        { p: 0.22, msg: "Triggering vulnerability (stage 1) …" },
+        { p: 0.28, msg: "Escalating privileges…" },
+        { p: 0.34, msg: "Obtaining tfp0 (simulated) …" },
+        { p: 0.40, msg: "Dumping kernelcache…", cls:"warn" },
+        { p: 0.46, msg: "Cracking kernel…", cls:"warn" },
+        { p: 0.52, msg: "Patching AMFI…", cls:"warn" },
+        { p: 0.58, msg: "Patching sandbox…", cls:"warn" },
+        { p: 0.64, msg: "Injecting trust cache…" },
+        { p: 0.70, msg: "Remounting / (rw) …" },
+        { p: 0.76, msg: "Installing bootstrap…" },
+        { p: 0.82, msg: "Refreshing icon cache…" },
+        { p: 0.88, msg: "Finalizing…" },
+      ];
+
+      const fillers = [
+        "Verifying payload signature…",
+        "Applying kernel patches…",
+        "Resolving dyld shared cache…",
+        "Cleaning temporary artifacts…",
+        "Rebuilding launchd config…",
+        "Aligning pages…",
+        "Bypassing code-sign checks…",
+        "Writing NVRAM flags…",
+        "Waiting for daemon response…",
+      ];
+
+      let lastP = 0;
+      for (const s of steps) {
+        if (Math.random() < 0.55) {
+          await sleep(jitter(380, 220));
+          addLine(pick(fillers));
+        }
+
+        await sleep(jitter(700, 380));
+        addLine(s.msg, s.cls || "");
+
+        const target = s.p;
+        const duration = jitter(420, 220);
+        const frames = Math.max(10, Math.floor(duration / 16));
+
+        // ring animation speed also respects phase
+        for (let i = 1; i <= frames; i++) {
+          const t = i / frames;
+          const eased = 1 - Math.pow(1 - t, 3);
+          setProgress(lastP + (target - lastP) * eased);
+
+          // faster mid, slower start/end automatically via sleep()
+          await sleep(18); // base frame delay (multiplied by speedMul)
+        }
+        lastP = target;
+
+        if (Math.random() < 0.18) {
+          await sleep(jitter(520, 260));
+          addLine("Kernel panic risk: low. Continuing…", "warn");
+        }
+      }
+
+      // force end phase here if not already
+      phase = "end";
+
+      addLine("Running post-install checks…");
+      await sleep(jitter(650, 320));
+      addLine("Launching helper…");
+      await sleep(jitter(520, 280));
+
+      // completion ramp slowed (end phase)
+      for (let p = lastP; p <= 1.001; p += 0.03) {
+        setProgress(p);
+        await sleep(45);
+      }
+      setProgress(1);
+
+      addLine("Jailbreak complete.", "ok");
+      addLine("Tip: Reboot to remove jailbreak state.", "ok");
+
+      btnBig.textContent = "Done";
+      btnSmall.textContent = "Complete. Press Reset to run again.";
+      setState("done");
+
+      resetBtn.disabled = false;
+      btn.disabled = false;
+      running = false;
+    }
+
+    function resetUI() {
+      if (running) return;
+      lines = [];
+      logEl.innerHTML = "";
+      setProgress(0);
+
+      updateCount = 0;
+      phase = "idle";
+
+      btnBig.textContent = "Jailbreak";
+      btnSmall.textContent = "Please make sure device is in Airplane Mode.";
+      setState("idle");
+      addLine("Ready.");
+
+      stopBackgroundCycle();
+      tweenPalette(palettes[0], palettes[0], 1);
+    }
+
+    btn.addEventListener("click", runDemo);
+    resetBtn.addEventListener("click", resetUI);
+
+    copyBtn.addEventListener("click", async () => {
+      const text = lines.join("\n");
+      try{
+        await navigator.clipboard.writeText(text);
+        addLine("Console copied to clipboard.", "ok");
+      }catch(e){
+        addLine("Copy failed (browser blocked clipboard).", "bad");
+      }
+    });
+
+    resetUI();
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
